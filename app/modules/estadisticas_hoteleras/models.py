@@ -45,6 +45,7 @@ class EstadisticaHotelera(Base):
     id_establecimiento: Mapped[int] = mapped_column(
         Integer, ForeignKey("establecimientos.id", ondelete="RESTRICT"), nullable=False, index=True
     )
+    numero_formulario: Mapped[str | None] = mapped_column(String(20), nullable=True, index=True)
     anio: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
     mes: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
     ciudad: Mapped[str] = mapped_column(String(80), default="Oruro", nullable=False)

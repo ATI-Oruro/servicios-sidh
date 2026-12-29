@@ -135,6 +135,7 @@ class EstadisticasHotelerasService:
         ciudad: str,
         empleados_permanentes: int,
         empleados_eventuales: int,
+        numero_formulario: str | None = None,
     ) -> tuple[dict[str, Any], dict[str, int]]:
         """Construye Secciones A, B, C, Matriz Días x Nacionalidades (I/P) y Resumen."""
         categoria = self._cat_repo.get_categoria(est.id_categoria)
@@ -231,6 +232,7 @@ class EstadisticasHotelerasService:
         total_empleados = empleados_permanentes + empleados_eventuales
         datos_calculados: dict[str, Any] = {
             "seccion_a": {
+                "numero_formulario": numero_formulario,
                 "mes": mes,
                 "mes_nombre": MESES_ES[mes],
                 "anio": anio,
@@ -294,6 +296,7 @@ class EstadisticasHotelerasService:
         ciudad: str = "Oruro",
         empleados_permanentes: int = 0,
         empleados_eventuales: int = 0,
+        numero_formulario: str | None = None,
     ) -> PrevisualizacionEstadisticaResponse:
         est = self._assert_establecimiento_access(
             id_establecimiento=establecimiento_id, current_user=current_user
@@ -313,6 +316,7 @@ class EstadisticasHotelerasService:
             ciudad=ciudad,
             empleados_permanentes=empleados_permanentes,
             empleados_eventuales=empleados_eventuales,
+            numero_formulario=numero_formulario,
         )
         return PrevisualizacionEstadisticaResponse(
             id_establecimiento=establecimiento_id,
@@ -361,10 +365,12 @@ class EstadisticasHotelerasService:
             ciudad=payload.ciudad,
             empleados_permanentes=payload.empleados_permanentes,
             empleados_eventuales=payload.empleados_eventuales,
+            numero_formulario=payload.numero_formulario,
         )
 
         item = self._stats_repo.create_estadistica(
             id_establecimiento=payload.id_establecimiento,
+            numero_formulario=payload.numero_formulario,
             anio=payload.anio,
             mes=payload.mes,
             ciudad=payload.ciudad,

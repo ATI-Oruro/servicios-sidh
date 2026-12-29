@@ -188,6 +188,7 @@ class FakeEstadisticaHotelera:
     total_permanencias_extranjeros: int
     datos_calculados: dict[str, Any]
     registrado_por: int
+    numero_formulario: str | None = None
     observaciones: str | None = None
     respaldo: str | None = None
     respaldo_nombre_original: str | None = None

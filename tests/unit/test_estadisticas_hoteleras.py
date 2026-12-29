@@ -183,7 +183,7 @@ def test_generacion_automatica_respaldo_y_verificacion(
     assert pdata["datos_calculados"]["seccion_c"]["total_habitaciones"] == 3
     assert pdata["datos_calculados"]["seccion_c"]["total_plazas_camas"] == 5
 
-    # 2. Generar formulario definitivo
+    # 2. Generar formulario definitivo con numero_formulario
     gen = client.post(
         "/api/v1/estadisticas-hoteleras",
         headers=h_ger,
@@ -194,11 +194,14 @@ def test_generacion_automatica_respaldo_y_verificacion(
             "ciudad": "Oruro",
             "empleados_permanentes": 0,
             "empleados_eventuales": 2,
+            "numero_formulario": "000360",
         },
     )
     assert gen.status_code == 201
     est_stat = gen.json()
     stat_id = est_stat["id"]
+    assert est_stat["numero_formulario"] == "000360"
+    assert est_stat["datos_calculados"]["seccion_a"]["numero_formulario"] == "000360"
     assert est_stat["total_empleados"] == 2
     assert est_stat["total_ingresos_nacionales"] == 2
     assert est_stat["total_permanencias_nacionales"] == 2

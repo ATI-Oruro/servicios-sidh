@@ -12,6 +12,7 @@ class EstadisticaHoteleraCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id_establecimiento: int = Field(gt=0)
+    numero_formulario: str | None = Field(default=None, max_length=20)
     anio: int = Field(ge=2020, le=2100)
     mes: int = Field(ge=1, le=12)
     ciudad: str = Field(default="Oruro", min_length=2, max_length=80)
@@ -24,7 +25,7 @@ class EstadisticaHoteleraCreate(BaseModel):
     def clean_ciudad(cls, value: str) -> str:
         return value.strip()
 
-    @field_validator("observaciones")
+    @field_validator("numero_formulario", "observaciones")
     @classmethod
     def clean_obs(cls, value: str | None) -> str | None:
         if value is None:
@@ -64,6 +65,7 @@ class EstadisticaHoteleraResponse(BaseModel):
 
     id: int
     id_establecimiento: int
+    numero_formulario: str | None = None
     anio: int
     mes: int
     ciudad: str

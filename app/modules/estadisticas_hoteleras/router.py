@@ -74,6 +74,7 @@ def previsualizar_estadistica(
     ciudad: str = Query(default="Oruro", min_length=2, max_length=80),
     empleados_permanentes: int = Query(default=0, ge=0, le=5000),
     empleados_eventuales: int = Query(default=0, ge=0, le=5000),
+    numero_formulario: str | None = Query(default=None, max_length=20),
     current_user: CurrentUser = Depends(
         require_roles(RolEnum.ADMIN, RolEnum.GERENTE_PROPIETARIO, RolEnum.DEPENDIENTE)
     ),
@@ -87,6 +88,7 @@ def previsualizar_estadistica(
         ciudad=ciudad,
         empleados_permanentes=empleados_permanentes,
         empleados_eventuales=empleados_eventuales,
+        numero_formulario=numero_formulario,
     )
 
 

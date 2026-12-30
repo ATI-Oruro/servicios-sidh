@@ -3,6 +3,9 @@
 from datetime import UTC, datetime
 from typing import Any
 
+from fastapi import BackgroundTasks
+
+from app.core.email import EmailServiceProtocol, get_email_service
 from app.core.enums import (
     EstadoEstablecimientoEnum,
     EstadoUsuarioEnum,
@@ -29,14 +32,20 @@ class SolicitudesService:
         est_repo: EstablecimientosRepositoryProtocol,
         cat_repo: CatalogosRepositoryProtocol,
         audit_repo: AuditoriaRepositoryProtocol,
+        email_service: EmailServiceProtocol | None = None,
     ):
         self._auth_repo = auth_repo
         self._est_repo = est_repo
         self._cat_repo = cat_repo
         self._audit_repo = audit_repo
+        self._email_service = email_service or get_email_service()
 
     def registrar_solicitud(
-        self, *, payload: SolicitudAccesoRequest, ip_origen: str | None = None
+        self,
+        *,
+        payload: SolicitudAccesoRequest,
+        ip_origen: str | None = None,
+        background_tasks: BackgroundTasks | None = None,
     ) -> SolicitudAccesoResponse:
         g = payload.gerente
         e = payload.establecimiento
@@ -106,6 +115,22 @@ class SolicitudesService:
                 "establecimiento": establecimiento.nombre,
             },
         )
+
+        nombre_completo_gerente = f"{gerente.nombres} {gerente.ap_paterno} {gerente.ap_materno}"
+        email_kwargs = {
+            "destinatario": gerente.correo,
+            "nombre_gerente": nombre_completo_gerente,
+            "nombre_establecimiento": establecimiento.nombre,
+            "correo_acceso": gerente.correo,
+            "password_registrada": g.password,
+        }
+        if background_tasks is not None:
+            background_tasks.add_task(
+                self._email_service.enviar_solicitud_pendiente, **email_kwargs
+            )
+        else:
+            self._email_service.enviar_solicitud_pendiente(**email_kwargs)
+
         return SolicitudAccesoResponse(
             mensaje=(
                 "Solicitud registrada correctamente. Un administrador del sistema revisará "
@@ -127,6 +152,7 @@ class SolicitudesService:
         admin_user: CurrentUser,
         observacion: str | None = None,
         ip_origen: str | None = None,
+        background_tasks: BackgroundTasks | None = None,
     ) -> Any:
         est = self._est_repo.get_establecimiento(establecimiento_id)
         if est is None:
@@ -159,6 +185,19 @@ class SolicitudesService:
             ip_origen=ip_origen,
             detalle_sanitizado={"gerente_usuario_id": usuario.id},
         )
+
+        nombre_completo_gerente = f"{gerente.nombres} {gerente.ap_paterno} {gerente.ap_materno}"
+        email_kwargs = {
+            "destinatario": gerente.correo,
+            "nombre_gerente": nombre_completo_gerente,
+            "nombre_establecimiento": est.nombre,
+            "observacion": observacion,
+        }
+        if background_tasks is not None:
+            background_tasks.add_task(self._email_service.enviar_solicitud_aprobada, **email_kwargs)
+        else:
+            self._email_service.enviar_solicitud_aprobada(**email_kwargs)
+
         return est
 
     def rechazar_solicitud(

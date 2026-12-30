@@ -685,6 +685,55 @@ class FakeDependientesRepository:
         return [d for d in self.dependientes.values() if d.id_establecimiento in allowed]
 
 
+class FakeEmailService:
+    """Servicio de correo Fake en memoria para pruebas unitarias (sin sockets SMTP)."""
+
+    __slots__ = ("enviados",)
+
+    def __init__(self) -> None:
+        self.enviados: list[dict[str, Any]] = []
+
+    def enviar_solicitud_pendiente(
+        self,
+        *,
+        destinatario: str,
+        nombre_gerente: str,
+        nombre_establecimiento: str,
+        correo_acceso: str,
+        password_registrada: str,
+    ) -> bool:
+        self.enviados.append(
+            {
+                "tipo": "SOLICITUD_PENDIENTE",
+                "destinatario": destinatario,
+                "nombre_gerente": nombre_gerente,
+                "nombre_establecimiento": nombre_establecimiento,
+                "correo_acceso": correo_acceso,
+                "password_registrada": password_registrada,
+            }
+        )
+        return True
+
+    def enviar_solicitud_aprobada(
+        self,
+        *,
+        destinatario: str,
+        nombre_gerente: str,
+        nombre_establecimiento: str,
+        observacion: str | None = None,
+    ) -> bool:
+        self.enviados.append(
+            {
+                "tipo": "SOLICITUD_APROBADA",
+                "destinatario": destinatario,
+                "nombre_gerente": nombre_gerente,
+                "nombre_establecimiento": nombre_establecimiento,
+                "observacion": observacion,
+            }
+        )
+        return True
+
+
 class FakeFileStorage:
     """Almacenamiento de respaldos en memoria (sin disco, optimizado para pruebas)."""
 

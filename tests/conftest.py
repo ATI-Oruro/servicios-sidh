@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from app.core.cache import InMemoryTTLCache, get_draft_cache
 from app.core.config import get_settings
+from app.core.email import get_email_service
 from app.core.enums import EstadoUsuarioEnum, RolEnum
 from app.core.rbac import get_auth_repository
 from app.core.security import hash_password
@@ -27,6 +28,7 @@ from tests.fakes.repositories import (
     FakeAuthRepository,
     FakeCatalogosRepository,
     FakeDependientesRepository,
+    FakeEmailService,
     FakeEstablecimientosRepository,
     FakeEstadisticasRepository,
     FakeFileStorage,
@@ -51,6 +53,7 @@ class FakeContainer:
     estadisticas: FakeEstadisticasRepository
     storage: FakeFileStorage
     cache: InMemoryTTLCache
+    email: FakeEmailService
 
 
 @pytest.fixture
@@ -67,6 +70,7 @@ def fakes() -> FakeContainer:
         estadisticas=FakeEstadisticasRepository(),
         storage=FakeFileStorage(),
         cache=InMemoryTTLCache(max_entries=64),
+        email=FakeEmailService(),
     )
     container.auth.create_usuario(
         correo="admin@sidh.gob.bo",
@@ -95,6 +99,7 @@ def client(
     app.dependency_overrides[get_estadisticas_repository] = lambda: fakes.estadisticas
     app.dependency_overrides[get_file_storage] = lambda: fakes.storage
     app.dependency_overrides[get_draft_cache] = lambda: fakes.cache
+    app.dependency_overrides[get_email_service] = lambda: fakes.email
 
     with TestClient(app) as test_client:
         yield test_client

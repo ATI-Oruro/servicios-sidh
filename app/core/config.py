@@ -56,6 +56,19 @@ class Settings(BaseSettings):
     MAX_RESPALDO_SIZE_MB: int = 10
     FILE_INTEGRITY_SECRET: str = ""
 
+    # Servidor de correo SMTP (poste.io - @oruro.gob.bo)
+    SMTP_ENABLED: bool = False
+    SMTP_HOST: str = "mail.oruro.gob.bo"
+    SMTP_PORT: int = 587
+    SMTP_USERNAME: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM_EMAIL: str = "sidh@oruro.gob.bo"
+    SMTP_FROM_NAME: str = "SIDH - Gobierno Autónomo Departamental de Oruro"
+    SMTP_USE_TLS: bool = True
+    SMTP_USE_SSL: bool = False
+    SMTP_TIMEOUT_SECONDS: int = 10
+    FRONTEND_LOGIN_URL: str = "https://sidh.oruro.gob.bo/login"
+
     @property
     def max_respaldo_bytes(self) -> int:
         return self.MAX_RESPALDO_SIZE_MB * 1024 * 1024

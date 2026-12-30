@@ -179,7 +179,19 @@ JWT_SECRET_KEY="<clave_aleatoria_>=48_caracteres>"
 CORS_ORIGINS="https://tu-frontend-oficial.gob.bo"
 FIRST_ADMIN_EMAIL="admin@tu-institucion.gob.bo"
 FIRST_ADMIN_PASSWORD="<password_robusta_unica>"
+
+# Notificaciones por correo SMTP (poste.io - @oruro.gob.bo)
+SMTP_ENABLED=true
+SMTP_HOST="mail.oruro.gob.bo"
+SMTP_PORT=587
+SMTP_USERNAME="sidh@oruro.gob.bo"
+SMTP_PASSWORD="<password_buzon_poste_io>"
+SMTP_FROM_EMAIL="sidh@oruro.gob.bo"
+SMTP_USE_TLS=true
+SMTP_USE_SSL=false
+FRONTEND_LOGIN_URL="https://sidh.oruro.gob.bo/login"
 ```
+> Si prefieres **SMTPS** en lugar de STARTTLS, usa `SMTP_PORT=465`, `SMTP_USE_TLS=false` y `SMTP_USE_SSL=true`. El envío se ejecuta en segundo plano (`BackgroundTasks`) y no bloquea ni falla el alta/aprobación si el servidor SMTP no responde temporalmente.
 > En `ENVIRONMENT="production"`, Swagger UI (`/docs`), Redoc (`/redoc`) y `/openapi.json` se deshabilitan automáticamente como medida de endurecimiento OWASP.
 
 ### 2. Instalación sin dependencias de desarrollo

@@ -1,6 +1,6 @@
 """Pruebas unitarias del flujo de solicitud de Gerente, aprobación Admin y Dependientes."""
 
-from tests.conftest import ADMIN_PASSWORD
+from tests.conftest import ADMIN_PASSWORD, FakeContainer
 
 
 def _solicitud_payload(
@@ -41,12 +41,16 @@ def test_solicitud_rejects_categoria_a_for_hotel(client):
     assert resp.json()["error"] == "BUSINESS_RULE_VIOLATION"
 
 
-def test_full_onboarding_approval_and_dependiente_creation(client):
-    # 1. Gerente solicita acceso (queda PENDIENTE)
+def test_full_onboarding_approval_and_dependiente_creation(client, fakes: FakeContainer):
+    # 1. Gerente solicita acceso (queda PENDIENTE) y se envía primer correo con credenciales
     reg = client.post("/api/v1/solicitudes/registro", json=_solicitud_payload())
     assert reg.status_code == 201
     est_id = reg.json()["establecimiento"]["id"]
     assert reg.json()["establecimiento"]["estado"] == "PENDIENTE"
+    assert len(fakes.email.enviados) == 1
+    assert fakes.email.enviados[0]["tipo"] == "SOLICITUD_PENDIENTE"
+    assert fakes.email.enviados[0]["destinatario"] == "luis.morales@hotel.bo"
+    assert fakes.email.enviados[0]["password_registrada"] == "Gerente#2026!Secure"
 
     # 2. Mientras está PENDIENTE no puede iniciar sesión
     login_pend = client.post(
@@ -76,6 +80,10 @@ def test_full_onboarding_approval_and_dependiente_creation(client):
     )
     assert aprobar.status_code == 200
     assert aprobar.json()["estado"] == "APROBADO"
+    assert len(fakes.email.enviados) == 2
+    assert fakes.email.enviados[1]["tipo"] == "SOLICITUD_APROBADA"
+    assert fakes.email.enviados[1]["destinatario"] == "luis.morales@hotel.bo"
+    assert fakes.email.enviados[1]["observacion"] == "Documentación verificada."
 
     # Admin consulta establecimientos y recibe el objeto gerente completo
     lista_est = client.get("/api/v1/establecimientos", headers=admin_headers)

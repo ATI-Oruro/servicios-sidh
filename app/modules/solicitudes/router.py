@@ -1,7 +1,8 @@
 """Endpoints FastAPI para solicitudes de acceso y aprobación por Administrador."""
 
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, status
 
+from app.core.email import EmailServiceProtocol, get_email_service
 from app.core.enums import EstadoEstablecimientoEnum, RolEnum
 from app.core.rbac import CurrentUser, get_auth_repository, require_roles
 from app.modules.auditoria.repository import AuditoriaRepositoryProtocol
@@ -27,12 +28,14 @@ def get_solicitudes_service(
     est_repo: EstablecimientosRepositoryProtocol = Depends(get_establecimientos_repository),
     cat_repo: CatalogosRepositoryProtocol = Depends(get_catalogos_repository),
     audit_repo: AuditoriaRepositoryProtocol = Depends(get_auditoria_repository),
+    email_service: EmailServiceProtocol = Depends(get_email_service),
 ) -> SolicitudesService:
     return SolicitudesService(
         auth_repo=auth_repo,
         est_repo=est_repo,
         cat_repo=cat_repo,
         audit_repo=audit_repo,
+        email_service=email_service,
     )
 
 
@@ -45,10 +48,13 @@ def get_solicitudes_service(
 def registrar_solicitud(
     payload: SolicitudAccesoRequest,
     request: Request,
+    background_tasks: BackgroundTasks,
     service: SolicitudesService = Depends(get_solicitudes_service),
 ) -> SolicitudAccesoResponse:
     ip = request.client.host if request.client else None
-    return service.registrar_solicitud(payload=payload, ip_origen=ip)
+    return service.registrar_solicitud(
+        payload=payload, ip_origen=ip, background_tasks=background_tasks
+    )
 
 
 @router.get(
@@ -73,6 +79,7 @@ def aprobar_solicitud(
     establecimiento_id: int,
     payload: RevisionSolicitudRequest,
     request: Request,
+    background_tasks: BackgroundTasks,
     admin_user: CurrentUser = Depends(require_roles(RolEnum.ADMIN)),
     service: SolicitudesService = Depends(get_solicitudes_service),
 ):
@@ -82,6 +89,7 @@ def aprobar_solicitud(
         admin_user=admin_user,
         observacion=payload.observacion,
         ip_origen=ip,
+        background_tasks=background_tasks,
     )
 
 

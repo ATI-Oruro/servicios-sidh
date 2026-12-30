@@ -96,7 +96,7 @@ def previsualizar_estadistica(
     "",
     response_model=EstadisticaHoteleraResponse,
     status_code=status.HTTP_201_CREATED,
-    summary="Generar Estadística Hotelera mensual (plazo límite: día 5 a las 23:59:59)",
+    summary="Generar Estadística Hotelera mensual (plazo límite: día 6 a las 12:00 PM)",
 )
 def generar_estadistica(
     payload: EstadisticaHoteleraCreate,

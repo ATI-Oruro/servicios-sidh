@@ -13,6 +13,7 @@ from app.modules.auth.models import TokenRevocado, Usuario
 class AuthRepositoryProtocol(Protocol):
     def get_by_id(self, user_id: int) -> Any | None: ...
     def get_by_correo(self, correo: str) -> Any | None: ...
+    def list_by_rol(self, rol: RolEnum) -> list[Any]: ...
     def create_usuario(
         self,
         *,
@@ -36,6 +37,10 @@ class SqlAlchemyAuthRepository:
     def get_by_correo(self, correo: str) -> Usuario | None:
         stmt = select(Usuario).where(Usuario.correo == correo.lower().strip())
         return self._db.scalar(stmt)
+
+    def list_by_rol(self, rol: RolEnum) -> list[Usuario]:
+        stmt = select(Usuario).where(Usuario.rol == rol).order_by(Usuario.id.asc())
+        return list(self._db.scalars(stmt).all())
 
     def create_usuario(
         self,

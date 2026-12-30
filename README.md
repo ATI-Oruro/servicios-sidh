@@ -230,6 +230,8 @@ El workflow [ci-cd.yml](.github/workflows/ci-cd.yml) se ejecuta en cada `push` y
 
 - **Sistema**: `GET /health`
 - **Autenticación**: `POST /api/v1/auth/login`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`, `POST /api/v1/auth/change-password`
+- **Administradores**: `POST /api/v1/admins`, `GET /api/v1/admins`, `PATCH /api/v1/admins/{id}/estado`
+- **Reportes Estadísticos (Admin)**: `GET /api/v1/reportes/dashboard`, `GET /api/v1/reportes/movimientos`, `GET /api/v1/reportes/afluencia-origen`, `GET /api/v1/reportes/lineas`
 - **Solicitudes**: `POST /api/v1/solicitudes/registro`, `GET /api/v1/solicitudes`, `POST /api/v1/solicitudes/{id}/aprobar`, `POST /api/v1/solicitudes/{id}/rechazar`
 - **Catálogos**: `GET /api/v1/catalogos/categorias`, `GET /api/v1/catalogos/tipos-establecimiento`, `GET /api/v1/catalogos/departamentos`, `GET /api/v1/catalogos/estados-civiles`, `GET/POST /api/v1/catalogos/nacionalidades`, `GET/POST /api/v1/catalogos/profesiones`, `GET/POST /api/v1/catalogos/tipos-habitaciones`
 - **Establecimientos**: `GET /api/v1/establecimientos`, `GET /api/v1/establecimientos/{id}`, `PATCH /api/v1/establecimientos/{id}`, `POST /api/v1/establecimientos/solicitar-adicional`

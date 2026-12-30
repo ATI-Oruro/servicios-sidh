@@ -253,6 +253,9 @@ class FakeAuthRepository:
                 return u
         return None
 
+    def list_by_rol(self, rol: RolEnum) -> list[FakeUsuario]:
+        return sorted([u for u in self.usuarios.values() if u.rol == rol], key=lambda u: u.id)
+
     def create_usuario(
         self,
         *,

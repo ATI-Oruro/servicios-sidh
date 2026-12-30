@@ -140,25 +140,21 @@ def _headers(client, correo: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {tok}"}
 
 
-def test_plazo_entrega_antes_del_dia_6_del_mes_siguiente():
+def test_plazo_entrega_hasta_mediodia_del_dia_6():
     tz = get_settings().tz
-    assert calcular_plazo_entrega_estadistica(2026, 8) == datetime(
-        2026, 9, 5, 23, 59, 59, tzinfo=tz
-    )
-    assert calcular_plazo_entrega_estadistica(2026, 12) == datetime(
-        2027, 1, 5, 23, 59, 59, tzinfo=tz
-    )
+    assert calcular_plazo_entrega_estadistica(2026, 8) == datetime(2026, 9, 6, 12, 0, 0, tzinfo=tz)
+    assert calcular_plazo_entrega_estadistica(2026, 12) == datetime(2027, 1, 6, 12, 0, 0, tzinfo=tz)
 
 
 def test_generacion_automatica_respaldo_y_verificacion(
     client, fakes: FakeContainer, monkeypatch: pytest.MonkeyPatch
 ):
     tz = get_settings().tz
-    # 4 de septiembre 2026 -> dentro del plazo para Agosto 2026 (vence 5 sep 23:59:59)
+    # 6 de septiembre 2026 a las 11:30 AM -> dentro del plazo para Agosto 2026 (vence 12:00 PM)
     monkeypatch.setattr(
         EstadisticasHotelerasService,
         "_now_bo",
-        staticmethod(lambda: datetime(2026, 9, 4, 18, 0, 0, tzinfo=tz)),
+        staticmethod(lambda: datetime(2026, 9, 6, 11, 30, 0, tzinfo=tz)),
     )
 
     est_id, ger_email = _setup_establecimiento_con_movimientos_agosto(fakes)
@@ -244,11 +240,11 @@ def test_rechaza_generacion_fuera_de_plazo_dia_6(
     est_id, ger_email = _setup_establecimiento_con_movimientos_agosto(fakes)
     h_ger = _headers(client, ger_email)
 
-    # 6 de septiembre 2026 a las 00:00:01 -> plazo vencido para Agosto 2026
+    # 6 de septiembre 2026 a las 12:00:01 PM -> plazo vencido para Agosto 2026
     monkeypatch.setattr(
         EstadisticasHotelerasService,
         "_now_bo",
-        staticmethod(lambda: datetime(2026, 9, 6, 0, 0, 1, tzinfo=tz)),
+        staticmethod(lambda: datetime(2026, 9, 6, 12, 0, 1, tzinfo=tz)),
     )
     resp = client.post(
         "/api/v1/estadisticas-hoteleras",

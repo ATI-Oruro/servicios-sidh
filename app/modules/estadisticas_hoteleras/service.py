@@ -54,13 +54,13 @@ MESES_ES: dict[int, str] = {
 
 
 def calcular_plazo_entrega_estadistica(anio: int, mes: int) -> datetime:
-    """Límite legal: antes del día 6 del mes siguiente (día 5 a las 23:59:59 hora Bolivia)."""
+    """Límite de entrega: hasta el día 6 del mes siguiente a las 12:00:00 (mediodía Bolivia)."""
     tz = get_settings().tz
     if mes == 12:
         next_year, next_month = anio + 1, 1
     else:
         next_year, next_month = anio, mes + 1
-    return datetime.combine(date(next_year, next_month, 5), time(23, 59, 59), tzinfo=tz)
+    return datetime.combine(date(next_year, next_month, 6), time(12, 0, 0), tzinfo=tz)
 
 
 class EstadisticasHotelerasService:
@@ -94,7 +94,7 @@ class EstadisticasHotelerasService:
         if ahora > plazo:
             raise BusinessRuleError(
                 f"El plazo de entrega de Estadísticas Hoteleras para {MESES_ES[mes]} {anio} "
-                f"venció el {plazo.strftime('%Y-%m-%d a las %H:%M:%S')} (antes del día 6).",
+                f"venció el {plazo.strftime('%Y-%m-%d a las %H:%M:%S')} (mediodía del día 6).",
                 error_code="PLAZO_VENCIDO",
             )
 
